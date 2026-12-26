@@ -15,6 +15,7 @@ from google.oauth2 import service_account
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaIoBaseDownload
 
+from .repurpose_hook import run_repurpose_hook
 from .video_processor import process_video_clean
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -227,6 +228,9 @@ def main() -> int:
                     meta["description"],
                 )
                 _post_first_comment(fb_vid, str(page["fb_access_token"]), meta["first_comment"])
+                rep = run_repurpose_hook(page, clean_path, meta["title"], meta["description"])
+                if rep:
+                    print(f"[repurpose] {pid}: {rep}", flush=True)
                 _archive_drive_file(
                     drive,
                     target["id"],
